@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+
+# Note: vector artifacts (faiss.index, embeddings.npy, metadata.pkl,
+# retrieval_documents.json) are intentionally committed — they are small,
+# deterministic, and needed by the service at runtime.
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

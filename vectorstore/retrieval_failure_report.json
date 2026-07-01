@@ -1,0 +1,350 @@
+[
+  {
+    "conversation_id": "C1",
+    "num_expected": 3,
+    "num_missing": 3,
+    "expected_assessments": [
+      "Occupational Personality Questionnaire OPQ32r",
+      "OPQ Leadership Report",
+      "OPQ Universal Competency Report 2.0"
+    ],
+    "retrieved_assessments": [
+      "Enterprise Leadership Report 1.0",
+      "Enterprise Leadership Report 2.0",
+      "HiPo Assessment Report 2.0",
+      "Verify Interactive G+ Report",
+      "Manufacturing & Industrial - Vigilance Focus 8.0",
+      "SHL Verify Interactive – Numerical Reasoning"
+    ],
+    "missing_assessments": [
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/occupational-personality-questionnaire-opq32r/",
+        "name": "Occupational Personality Questionnaire OPQ32r",
+        "likely_reason": "Default personality/cognitive add-on not surfaced by role query.",
+        "possible_improvement": "Ensure default personality/cognitive aspects are always planned."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/opq-leadership-report/",
+        "name": "OPQ Leadership Report",
+        "likely_reason": "Output/report variant of an instrument, not a role-skill match.",
+        "possible_improvement": "Link report variants to their parent instrument and co-retrieve."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/opq-universal-competency-report-2-0/",
+        "name": "OPQ Universal Competency Report 2.0",
+        "likely_reason": "Output/report variant of an instrument, not a role-skill match.",
+        "possible_improvement": "Link report variants to their parent instrument and co-retrieve."
+      }
+    ]
+  },
+  {
+    "conversation_id": "C2",
+    "num_expected": 5,
+    "num_missing": 2,
+    "expected_assessments": [
+      "Linux Programming (General)",
+      "Networking and Implementation (New)",
+      "Occupational Personality Questionnaire OPQ32r",
+      "SHL Verify Interactive G+",
+      "Smart Interview Live Coding"
+    ],
+    "retrieved_assessments": [
+      "Verify G+ - Ability Test Report",
+      "Networking and Implementation (New)",
+      "Verify - Technical Checking - Next Generation",
+      "Verify G+ - Candidate Report",
+      "Occupational Personality Questionnaire OPQ32r",
+      "SHL Verify Interactive G+",
+      "Production Engineering (New)",
+      "SHL Verify Interactive – Numerical Reasoning",
+      "SHL Verify Interactive - Inductive Reasoning",
+      "Verify - G+"
+    ],
+    "missing_assessments": [
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/linux-programming-general/",
+        "name": "Linux Programming (General)",
+        "likely_reason": "Semantic/vocabulary gap between query wording and catalogue text.",
+        "possible_improvement": "Extend constraint vocabulary or search aliases for these terms."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/smart-interview-live-coding/",
+        "name": "Smart Interview Live Coding",
+        "likely_reason": "Semantic/vocabulary gap between query wording and catalogue text.",
+        "possible_improvement": "Extend constraint vocabulary or search aliases for these terms."
+      }
+    ]
+  },
+  {
+    "conversation_id": "C3",
+    "num_expected": 4,
+    "num_missing": 1,
+    "expected_assessments": [
+      "Contact Center Call Simulation (New)",
+      "Customer Service Phone Simulation",
+      "Entry Level Customer Serv-Retail & Contact Center",
+      "SVAR - Spoken English (US) (New)"
+    ],
+    "retrieved_assessments": [
+      "Entry Level Customer Serv-Retail & Contact Center",
+      "Customer Service Phone Solution",
+      "Contact Center Call Simulation (New)",
+      "Sales & Service Phone Simulation",
+      "Customer Service Phone Simulation",
+      "Accounts Payable Simulation (New)",
+      "Accounts Receivable Simulation (New)",
+      "Occupational Personality Questionnaire OPQ32r",
+      "Entry Level Customer Service (General) Solution",
+      "Basic Computer Literacy (Windows 10) (New)"
+    ],
+    "missing_assessments": [
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/svar-spoken-english-us-new/",
+        "name": "SVAR - Spoken English (US) (New)",
+        "likely_reason": "Simulation/situational item weakly matched by keyword query.",
+        "possible_improvement": "Add simulation/SJT aspect synonyms to the planner and keywords."
+      }
+    ]
+  },
+  {
+    "conversation_id": "C4",
+    "num_expected": 5,
+    "num_missing": 3,
+    "expected_assessments": [
+      "Basic Statistics (New)",
+      "Financial Accounting (New)",
+      "Graduate Scenarios",
+      "Occupational Personality Questionnaire OPQ32r",
+      "SHL Verify Interactive – Numerical Reasoning"
+    ],
+    "retrieved_assessments": [
+      "Financial Accounting (New)",
+      "Verify G+ - Ability Test Report",
+      "Financial and Banking Services (New)",
+      "Verify - Technical Checking - Next Generation",
+      "Executive Scenarios",
+      "Verify G+ - Candidate Report",
+      "Executive Scenarios Narrative Report",
+      "Executive Scenarios Profile Report",
+      "Occupational Personality Questionnaire OPQ32r",
+      "SHL Verify Interactive G+"
+    ],
+    "missing_assessments": [
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/basic-statistics-new/",
+        "name": "Basic Statistics (New)",
+        "likely_reason": "Semantic/vocabulary gap between query wording and catalogue text.",
+        "possible_improvement": "Extend constraint vocabulary or search aliases for these terms."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/graduate-scenarios/",
+        "name": "Graduate Scenarios",
+        "likely_reason": "Simulation/situational item weakly matched by keyword query.",
+        "possible_improvement": "Add simulation/SJT aspect synonyms to the planner and keywords."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/shl-verify-interactive-numerical-reasoning/",
+        "name": "SHL Verify Interactive – Numerical Reasoning",
+        "likely_reason": "Default personality/cognitive add-on not surfaced by role query.",
+        "possible_improvement": "Ensure default personality/cognitive aspects are always planned."
+      }
+    ]
+  },
+  {
+    "conversation_id": "C5",
+    "num_expected": 5,
+    "num_missing": 3,
+    "expected_assessments": [
+      "Global Skills Assessment",
+      "Global Skills Development Report",
+      "Occupational Personality Questionnaire OPQ32r",
+      "OPQ MQ Sales Report",
+      "Sales Transformation 2.0 - Individual Contributor"
+    ],
+    "retrieved_assessments": [
+      "Entry Level Sales Solution",
+      "Occupational Personality Questionnaire OPQ32r",
+      "Sales Transformation 1.0 - Individual Contributor",
+      "Sales Transformation 2.0 - Individual Contributor",
+      "Sales Transformation Report 2.0 - Sales Manager",
+      "Sales Transformation Report 1.0 - Sales Manager",
+      "Verify G+ - Ability Test Report",
+      "SAP SD (Sales and Distribution) (New)",
+      "OPQ Candidate Report 2.0",
+      "Verify - G+"
+    ],
+    "missing_assessments": [
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/global-skills-assessment/",
+        "name": "Global Skills Assessment",
+        "likely_reason": "Semantic/vocabulary gap between query wording and catalogue text.",
+        "possible_improvement": "Extend constraint vocabulary or search aliases for these terms."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/global-skills-development-report/",
+        "name": "Global Skills Development Report",
+        "likely_reason": "Output/report variant of an instrument, not a role-skill match.",
+        "possible_improvement": "Link report variants to their parent instrument and co-retrieve."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/opq-mq-sales-report/",
+        "name": "OPQ MQ Sales Report",
+        "likely_reason": "Output/report variant of an instrument, not a role-skill match.",
+        "possible_improvement": "Link report variants to their parent instrument and co-retrieve."
+      }
+    ]
+  },
+  {
+    "conversation_id": "C6",
+    "num_expected": 2,
+    "num_missing": 1,
+    "expected_assessments": [
+      "Manufac. & Indust. - Safety & Dependability 8.0",
+      "Workplace Health and Safety (New)"
+    ],
+    "retrieved_assessments": [
+      "Manufac. & Indust. - Safety & Dependability 8.0",
+      "Chemical Engineering (New)",
+      "Manufacturing & Industrial - Vigilance Focus 8.0",
+      "Manufacturing & Industrial - Mechanical Focus 8.0",
+      "Production and Industrial Engineering (New)",
+      "Fundamentals of Chemistry (New)",
+      "Pharmaceutical Chemistry (New)",
+      "Dependability and Safety Instrument (DSI)",
+      "Manufacturing & Industrial - Essential Focus 8.0",
+      "Production Engineering (New)"
+    ],
+    "missing_assessments": [
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/workplace-health-and-safety-new/",
+        "name": "Workplace Health and Safety (New)",
+        "likely_reason": "Semantic/vocabulary gap between query wording and catalogue text.",
+        "possible_improvement": "Extend constraint vocabulary or search aliases for these terms."
+      }
+    ]
+  },
+  {
+    "conversation_id": "C7",
+    "num_expected": 5,
+    "num_missing": 3,
+    "expected_assessments": [
+      "Dependability and Safety Instrument (DSI)",
+      "HIPAA (Security)",
+      "Medical Terminology (New)",
+      "Microsoft Word 365 - Essentials (New)",
+      "Occupational Personality Questionnaire OPQ32r"
+    ],
+    "retrieved_assessments": [
+      "HIPAA (Security)",
+      "General Diseases (New)",
+      "Medical Terminology (New)",
+      "Pharmaceutics (New)",
+      "Cardiology and Diabetes Management (New)",
+      "Workplace Health and Safety (New)"
+    ],
+    "missing_assessments": [
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/dependability-and-safety-instrument-dsi/",
+        "name": "Dependability and Safety Instrument (DSI)",
+        "likely_reason": "Semantic/vocabulary gap between query wording and catalogue text.",
+        "possible_improvement": "Extend constraint vocabulary or search aliases for these terms."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/microsoft-word-365-essentials-new/",
+        "name": "Microsoft Word 365 - Essentials (New)",
+        "likely_reason": "Simulation/situational item weakly matched by keyword query.",
+        "possible_improvement": "Add simulation/SJT aspect synonyms to the planner and keywords."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/occupational-personality-questionnaire-opq32r/",
+        "name": "Occupational Personality Questionnaire OPQ32r",
+        "likely_reason": "Default personality/cognitive add-on not surfaced by role query.",
+        "possible_improvement": "Ensure default personality/cognitive aspects are always planned."
+      }
+    ]
+  },
+  {
+    "conversation_id": "C8",
+    "num_expected": 5,
+    "num_missing": 1,
+    "expected_assessments": [
+      "Microsoft 365 (New)",
+      "Microsoft Word 365 (New)",
+      "MS Excel (New)",
+      "MS Word (New)",
+      "Occupational Personality Questionnaire OPQ32r"
+    ],
+    "retrieved_assessments": [
+      "MS Office Basic Computer Literacy (New)",
+      "Accounts Payable Simulation (New)",
+      "MS Excel (New)",
+      "Accounts Receivable Simulation (New)",
+      "MS Word (New)",
+      "Microsoft Excel 365 - Essentials (New)",
+      "Microsoft 365 (New)",
+      "Microsoft Word 365 - Essentials (New)",
+      "Microsoft Word 365 (New)",
+      "Workplace Administration Skills (New)"
+    ],
+    "missing_assessments": [
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/occupational-personality-questionnaire-opq32r/",
+        "name": "Occupational Personality Questionnaire OPQ32r",
+        "likely_reason": "Default personality/cognitive add-on not surfaced by role query.",
+        "possible_improvement": "Ensure default personality/cognitive aspects are always planned."
+      }
+    ]
+  },
+  {
+    "conversation_id": "C9",
+    "num_expected": 7,
+    "num_missing": 4,
+    "expected_assessments": [
+      "Amazon Web Services (AWS) Development (New)",
+      "Core Java (Advanced Level) (New)",
+      "Docker (New)",
+      "Occupational Personality Questionnaire OPQ32r",
+      "SHL Verify Interactive G+",
+      "Spring (New)",
+      "SQL (New)"
+    ],
+    "retrieved_assessments": [
+      "SQL (New)",
+      "Microsoft SQL Server 2014 Programming",
+      "Amazon Web Services (AWS) Development (New)",
+      "Java 8 (New)",
+      "Java Frameworks (New)",
+      "SQL Server (New)",
+      "Automata - SQL (New)",
+      "Spring (New)",
+      "Angular 6 (New)",
+      "RESTful Web Services (New)"
+    ],
+    "missing_assessments": [
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/core-java-advanced-level-new/",
+        "name": "Core Java (Advanced Level) (New)",
+        "likely_reason": "Semantic/vocabulary gap between query wording and catalogue text.",
+        "possible_improvement": "Extend constraint vocabulary or search aliases for these terms."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/docker-new/",
+        "name": "Docker (New)",
+        "likely_reason": "Semantic/vocabulary gap between query wording and catalogue text.",
+        "possible_improvement": "Extend constraint vocabulary or search aliases for these terms."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/occupational-personality-questionnaire-opq32r/",
+        "name": "Occupational Personality Questionnaire OPQ32r",
+        "likely_reason": "Default personality/cognitive add-on not surfaced by role query.",
+        "possible_improvement": "Ensure default personality/cognitive aspects are always planned."
+      },
+      {
+        "url": "https://www.shl.com/products/product-catalog/view/shl-verify-interactive-g/",
+        "name": "SHL Verify Interactive G+",
+        "likely_reason": "Default personality/cognitive add-on not surfaced by role query.",
+        "possible_improvement": "Ensure default personality/cognitive aspects are always planned."
+      }
+    ]
+  }
+]
