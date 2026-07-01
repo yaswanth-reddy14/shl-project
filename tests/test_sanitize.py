@@ -14,7 +14,7 @@ import pytest
 
 from llm.response_builder import ResponseBuilder
 from llm.schemas import PromptContext
-from llm.utils import _SAFE_REPLY, sanitize_reply
+from llm.utils import _COMPLETION_SENTENCE, _SAFE_REPLY, finalize_reply, sanitize_reply
 from agent.schemas import AgentDecision, IntentType, Constraints
 
 # A reply may not END with Markdown scaffolding: a bullet / heading / blockquote /
@@ -153,3 +153,134 @@ def test_build_sanitizes_gemini_output():
     )
     assert not _has_dangling_markdown(result.reply)
     assert result.reply.endswith(".")
+
+
+# --- incomplete final-sentence completion (finalize_reply) ------------------
+
+def test_reported_incomplete_final_sentence_replaced():
+    """The exact field failure: a complete sentence followed by a fragment."""
+
+    raw = (
+        "The recommended SHL assessments collectively evaluate a developer's "
+        "knowledge across essential programming languages and frameworks. These options."
+    )
+    assert finalize_reply(raw) == (
+        "The recommended SHL assessments collectively evaluate a developer's "
+        "knowledge across essential programming languages and frameworks. "
+        "Please review the recommendations below."
+    )
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        "These options.", "The following.", "This provides.", "The above.",
+        "These assessments.", "The comprehensive assessment.", "It.", "They.",
+        "This includes.", "The following options.",
+    ],
+)
+def test_incomplete_fragment_endings_replaced(fragment):
+    head = "These SHL assessments match the required skills."
+    out = finalize_reply(f"{head} {fragment}")
+    assert out == f"{head} {_COMPLETION_SENTENCE}"
+    assert fragment not in out.replace(_COMPLETION_SENTENCE, "")
+
+
+@pytest.mark.parametrize(
+    "conjunction",
+    ["and", "or", "but", "with", "for", "to", "of", "as well as", "including", "such as"],
+)
+def test_trailing_conjunction_endings_replaced(conjunction):
+    out = finalize_reply(f"These assessments evaluate core skills {conjunction}")
+    assert out.endswith(_COMPLETION_SENTENCE)
+
+
+def test_single_incomplete_sentence_becomes_completion():
+    assert finalize_reply("These options.") == _COMPLETION_SENTENCE
+    assert finalize_reply("This provides.") == _COMPLETION_SENTENCE
+    assert finalize_reply("These assessments evaluate skills and") == _COMPLETION_SENTENCE
+
+
+def test_complete_reply_unchanged_by_finalize():
+    good = (
+        "These SHL assessments match the required Java and Spring skills. "
+        "Please review the recommendations below."
+    )
+    assert finalize_reply(good) == good
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "This works well.",
+        "They differ in focus.",
+        "It helps hiring teams.",
+        "These assessments cover Java.",
+        "This assessment evaluates coding ability.",
+    ],
+)
+def test_complete_short_sentences_not_flagged(sentence):
+    out = finalize_reply(f"Here is context about the role. {sentence}")
+    assert out.endswith(sentence)
+    assert _COMPLETION_SENTENCE not in out
+
+
+def test_finalize_without_completion_drops_fragment():
+    """Non-shortlist intents drop the fragment without adding the pointer."""
+
+    assert finalize_reply("First complete sentence. These options.", completion=None) == (
+        "First complete sentence."
+    )
+
+
+def test_finalize_is_idempotent():
+    once = finalize_reply("Some intro about the role. These options.")
+    assert finalize_reply(once) == once
+
+
+# --- clarification questions must never be altered --------------------------
+
+def test_finalize_preserves_two_sentence_clarification_question():
+    """Regression: a question ending in a preposition must not be dropped."""
+
+    q = "Happy to help. Which role or purpose is this assessment for?"
+    assert finalize_reply(q) == q
+    assert finalize_reply(q, completion=None) == q
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Which role or purpose is this assessment for?",
+        "What seniority level are you hiring for?",
+        "Would you like to include a personality or cognitive assessment, or keep it skills-only?",
+        "Got it. What seniority level are you hiring for (e.g. graduate, mid-level, senior)?",
+    ],
+)
+def test_finalize_never_alters_questions(question):
+    assert finalize_reply(question) == question
+    assert finalize_reply(question, completion=None) == question
+
+
+def test_build_preserves_clarification_question():
+    """End-to-end: a clarification turn keeps its full question."""
+
+    q = "Happy to help. Which role or purpose is this assessment for?"
+    decision = AgentDecision(intent=IntentType.CLARIFICATION, constraints=Constraints())
+    context = PromptContext(intent="clarification", conversation_summary="", clarification_question=q)
+    result = ResponseBuilder().build(decision, context, q)
+    assert result.reply == q
+
+
+def test_build_completes_incomplete_final_sentence():
+    """End-to-end: a shortlist turn closes a truncated sentence with the pointer."""
+
+    decision = AgentDecision(intent=IntentType.RECOMMENDATION, constraints=Constraints())
+    context = PromptContext(intent="recommendation", conversation_summary="Role: Developer")
+    llm_text = (
+        "The recommended SHL assessments collectively evaluate a developer's "
+        "knowledge across essential programming languages and frameworks. These options."
+    )
+    result = ResponseBuilder().build(decision, context, llm_text)
+    assert result.reply.endswith("Please review the recommendations below.")
+    assert "These options." not in result.reply

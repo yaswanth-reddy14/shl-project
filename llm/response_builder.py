@@ -23,7 +23,7 @@ from llm.gemini_client import LLMClient, LLMUnavailableError
 from llm.grounding import GroundingLayer
 from llm.prompts import build_prompt
 from llm.schemas import FinalResponse, PromptContext
-from llm.utils import sanitize_reply
+from llm.utils import finalize_reply, sanitize_reply
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +41,13 @@ class ResponseBuilder:
         if decision.intent in _SHORTLIST_INTENTS:
             # Authoritative source of names/URLs: the retrieved documents only.
             recommendations = [a.to_recommendation() for a in context.grounded_assessments]
+            # A truncated final sentence on a shortlist turn is closed with the
+            # recommendation pointer (the structured list carries the substance).
+            reply = finalize_reply(reply)
+        else:
+            # Other intents: drop a dangling fragment but never inject the
+            # recommendation pointer (there is no shortlist to point to).
+            reply = finalize_reply(reply, completion=None)
 
         return FinalResponse(
             reply=reply,
