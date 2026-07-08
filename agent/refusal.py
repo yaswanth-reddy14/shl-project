@@ -71,12 +71,32 @@ _GENERAL_ADVICE_PATTERNS = [
     r"how to conduct (an |the )?interview",
 ]
 
+# "Produce-a-technical-artifact" requests: the user asks the assistant to *do* a
+# programming/technical task (write code, an algorithm, a query...) rather than
+# to select an assessment. Detected by the request's *structure* — an imperative
+# or assistant-directed task verb followed by a technical object — so a hiring
+# description like "a developer who can write clean code" (a skill, not a
+# command) is deliberately NOT matched.
+_TASK_VERBS = (
+    r"write|create|generate|implement|build|develop|design|code|program|"
+    r"debug|refactor|optimi[sz]e|solve"
+)
+_TECH_ARTIFACTS = (
+    r"algorithm|function|program|script|code|snippet|query|regex|sql|api|endpoint|"
+    r"class|method|app|application|website|webpage|html|css|component|module|leetcode"
+)
+
 # Clearly non-assessment, non-hiring domains.
 _OUT_OF_SCOPE_PATTERNS = [
     r"\b(weather|recipe|stock price|cryptocurrency|football|movie|song|poem)\b",
     r"write (me )?(a |an )?(essay|poem|story|code|script)\b",
     r"what is the capital of",
     r"translate .* into",
+    # Imperative task request: "write a python sorting algorithm", "generate a regex".
+    rf"^\s*(?:please\s+)?(?:{_TASK_VERBS})\b.*\b(?:{_TECH_ARTIFACTS})\b",
+    # Explicitly directed at the assistant: "write me a function", "can you code a ...".
+    rf"\b(?:(?:{_TASK_VERBS})\s+me|can\s+you\s+(?:{_TASK_VERBS})|could\s+you\s+(?:{_TASK_VERBS}))\b"
+    rf".*\b(?:{_TECH_ARTIFACTS})\b",
 ]
 
 _CATEGORY_PATTERNS: List[Tuple[RefusalCategory, List[str]]] = [

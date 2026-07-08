@@ -41,12 +41,15 @@ class ResponseBuilder:
         if decision.intent in _SHORTLIST_INTENTS:
             # Authoritative source of names/URLs: the retrieved documents only.
             recommendations = [a.to_recommendation() for a in context.grounded_assessments]
-            # A truncated final sentence on a shortlist turn is closed with the
-            # recommendation pointer (the structured list carries the substance).
+
+        # Reply finalization: when a shortlist is present, a truncated final
+        # sentence is dropped and closed with the recommendation pointer. On a
+        # comparison turn (no shortlist) an objectively-incomplete trailing
+        # sentence is removed with nothing appended (never invent content).
+        # Clarification and refusal replies are left exactly as produced.
+        if recommendations:
             reply = finalize_reply(reply)
-        else:
-            # Other intents: drop a dangling fragment but never inject the
-            # recommendation pointer (there is no shortlist to point to).
+        elif decision.intent is IntentType.COMPARISON:
             reply = finalize_reply(reply, completion=None)
 
         return FinalResponse(

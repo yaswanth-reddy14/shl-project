@@ -13,9 +13,23 @@ import re
 import pytest
 
 from llm.response_builder import ResponseBuilder
-from llm.schemas import PromptContext
+from llm.schemas import GroundedAssessment, PromptContext
 from llm.utils import _COMPLETION_SENTENCE, _SAFE_REPLY, finalize_reply, sanitize_reply
 from agent.schemas import AgentDecision, IntentType, Constraints
+
+
+def _context_with_recommendation(summary: str = "Role: Developer") -> PromptContext:
+    """A recommendation context carrying one grounded assessment (non-empty recs)."""
+
+    doc = {
+        "id": "x1",
+        "name": "Core Java (Advanced Level) (New)",
+        "url": "https://www.shl.com/products/product-catalog/view/core-java-advanced-level-new/",
+        "metadata": {"test_type": "K"},
+    }
+    ctx = PromptContext(intent="recommendation", conversation_summary=summary)
+    ctx.grounded_assessments = [GroundedAssessment.from_document(doc)]
+    return ctx
 
 # A reply may not END with Markdown scaffolding: a bullet / heading / blockquote /
 # table / emphasis marker or an ordered-list marker, alone or trailed by junk.
@@ -276,7 +290,7 @@ def test_build_completes_incomplete_final_sentence():
     """End-to-end: a shortlist turn closes a truncated sentence with the pointer."""
 
     decision = AgentDecision(intent=IntentType.RECOMMENDATION, constraints=Constraints())
-    context = PromptContext(intent="recommendation", conversation_summary="Role: Developer")
+    context = _context_with_recommendation()
     llm_text = (
         "The recommended SHL assessments collectively evaluate a developer's "
         "knowledge across essential programming languages and frameworks. These options."
@@ -284,3 +298,88 @@ def test_build_completes_incomplete_final_sentence():
     result = ResponseBuilder().build(decision, context, llm_text)
     assert result.reply.endswith("Please review the recommendations below.")
     assert "These options." not in result.reply
+
+
+# --- reported dangling subordinate-clause fragment --------------------------
+
+def test_reported_subordinate_clause_fragment_replaced():
+    """The exact field failure: a trailing 'While ...' subordinate-clause fragment."""
+
+    raw = (
+        "The available assessments can help evaluate conceptual knowledge and "
+        "practical application of machine learning, alongside Python programming "
+        "skills. While the technical skills."
+    )
+    assert finalize_reply(raw) == (
+        "The available assessments can help evaluate conceptual knowledge and "
+        "practical application of machine learning, alongside Python programming "
+        "skills. Please review the recommendations below."
+    )
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        "While the technical skills.",
+        "Although the required competencies.",
+        "Because the core knowledge.",
+        "Whereas the practical application.",
+    ],
+)
+def test_subordinate_clause_fragments_detected(fragment):
+    head = "These SHL assessments match the required skills."
+    out = finalize_reply(f"{head} {fragment}")
+    assert out == f"{head} {_COMPLETION_SENTENCE}"
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "While useful, these assessments also measure aptitude.",
+        "Although concise, they cover the core skills.",
+        "While the tests are technical, they remain accessible.",
+    ],
+)
+def test_complete_subordinate_sentences_not_flagged(sentence):
+    out = finalize_reply(f"Here is context about the role. {sentence}")
+    assert out.endswith(sentence)
+    assert _COMPLETION_SENTENCE not in out
+
+
+def test_grammatically_complete_sentence_left_unchanged():
+    """A complete (if terse) final sentence must never be altered — no false positive."""
+
+    text = (
+        "The recommended SHL assessments address the core technical competencies "
+        "required for a Developer role, specifically covering knowledge of Java."
+    )
+    assert finalize_reply(text) == text
+
+
+# --- append is keyed on recommendation presence (requirement 6) -------------
+
+def test_build_appends_pointer_only_when_recommendations_present():
+    decision = AgentDecision(intent=IntentType.RECOMMENDATION, constraints=Constraints())
+    llm_text = "These assessments cover the role. While the technical skills."
+
+    with_recs = ResponseBuilder().build(decision, _context_with_recommendation(), llm_text)
+    assert with_recs.reply == "These assessments cover the role. Please review the recommendations below."
+
+    # Recommendation intent but no grounded assessments -> no recs -> reply untouched.
+    empty_ctx = PromptContext(intent="recommendation", conversation_summary="Role: Developer")
+    without_recs = ResponseBuilder().build(decision, empty_ctx, llm_text)
+    assert without_recs.recommendations == []
+    assert without_recs.reply == llm_text  # left exactly as produced
+
+
+def test_build_never_modifies_clarification_or_refusal_replies():
+    """Clarification and refusal replies are left verbatim (comparison is finalized
+    separately — see tests/test_offtopic_and_finalize.py)."""
+
+    llm_text = "These assessments cover the role. While the technical skills."
+    for intent in (IntentType.CLARIFICATION, IntentType.REFUSAL):
+        decision = AgentDecision(intent=intent, constraints=Constraints())
+        context = PromptContext(intent=intent.value, conversation_summary="")
+        result = ResponseBuilder().build(decision, context, llm_text)
+        assert result.recommendations == []
+        assert result.reply == llm_text  # verbatim, even with a trailing fragment

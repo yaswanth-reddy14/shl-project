@@ -211,6 +211,17 @@ _DETERMINER_STARTS = frozenset({
     "he", "she", "we", "you", "i",
 })
 
+# Subordinating conjunctions (a small closed grammatical class). A complete
+# complex sentence they introduce joins a main clause with a comma
+# ("While useful, they help."); a final sentence that opens with one and has no
+# comma is a dangling subordinate-clause fragment ("While the technical skills.").
+# Deliberately excludes polysemous words (as/since/before/after/if/when) that
+# commonly begin complete sentences, to avoid false positives.
+_SUBORDINATE_OPENERS = frozenset({
+    "although", "though", "while", "whereas", "because", "unless",
+    "until", "whenever", "wherever",
+})
+
 # Verbs / auxiliaries recognised when checking that a short sentence has a
 # predicate (kept broad so genuine short sentences are not misread as fragments).
 _VERB_LEXICON = frozenset({
@@ -285,6 +296,11 @@ def _is_incomplete_sentence(sentence: str) -> bool:
 
     # Short noun-phrase fragment: a determiner-led clause of <=4 words, no verb.
     if len(words) <= 4 and words[0].lower() in _DETERMINER_STARTS and not _has_predicate(words):
+        return True
+
+    # Dangling subordinate clause: opens with a subordinating conjunction but
+    # never joins a main clause (no comma), e.g. "While the technical skills."
+    if words[0].lower() in _SUBORDINATE_OPENERS and "," not in s:
         return True
     return False
 
