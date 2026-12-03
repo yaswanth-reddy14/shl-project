@@ -12,6 +12,7 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from llm.schemas import GenerationConfig
 
 class Settings(BaseSettings):
     """Typed application settings sourced from the environment."""
@@ -28,7 +29,7 @@ class Settings(BaseSettings):
 
     # Gemini / generation.
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = GenerationConfig().model
 
     # Retrieval.
     retrieval_top_k: int = 10

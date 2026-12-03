@@ -1,10 +1,8 @@
 """Gemini client with retry, timeout, and structured logging.
 
 Defines a small ``LLMClient`` protocol so the rest of the layer depends on an
-abstraction, not the SDK — this keeps generation testable (inject a fake) and
-makes swapping providers trivial. ``GeminiClient`` is the production
-implementation targeting Gemini 2.5 Flash; ``StubLLMClient`` is a deterministic
-double for offline validation.
+abstraction. ``GeminiClient`` uses the Gemini REST API and
+``StubLLMClient`` supports offline validation.
 """
 
 from __future__ import annotations
@@ -13,6 +11,9 @@ import logging
 import os
 import time
 from typing import Optional, Protocol
+from urllib.parse import quote
+
+import requests
 
 from llm.schemas import GenerationConfig
 
@@ -40,65 +41,62 @@ class GeminiClient:
     ) -> None:
         self._config = config or GenerationConfig()
         self._api_key = api_key or os.getenv("GEMINI_API_KEY")
-        self._model = None  # lazily constructed on first use
 
     @property
     def available(self) -> bool:
         return bool(self._api_key)
 
-    def _ensure_model(self):
-        if self._model is not None:
-            return self._model
+    def generate(self, system_instruction: str, user_prompt: str) -> str:
+        """Generate text with bounded retries for temporary provider failures."""
         if not self._api_key:
             raise LLMUnavailableError(
                 "GEMINI_API_KEY is not set; cannot call Gemini. Set it in the "
                 "environment or inject a different LLMClient."
             )
-        try:
-            import google.generativeai as genai
-        except ImportError as exc:  # pragma: no cover - dependency guard
-            raise LLMUnavailableError("google-generativeai is not installed.") from exc
-
-        genai.configure(api_key=self._api_key)
-        self._model = genai.GenerativeModel(
-            model_name=self._config.model,
-            generation_config={
+        model = quote(self._config.model.removeprefix("models/"), safe="")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {
+            "systemInstruction": {"parts": [{"text": system_instruction}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {
                 "temperature": self._config.temperature,
-                "top_p": self._config.top_p,
-                "max_output_tokens": self._config.max_output_tokens,
+                "topP": self._config.top_p,
+                "maxOutputTokens": self._config.max_output_tokens,
             },
-        )
-        return self._model
+        }
 
-    def generate(self, system_instruction: str, user_prompt: str) -> str:
-        """Generate text with retry/backoff. Raises on unrecoverable failure."""
-
-        model = self._ensure_model()
-        # System instruction is prepended; the SDK also supports a dedicated
-        # system_instruction arg, but prepending keeps us portable across SDK
-        # versions and still binds the rules to every call.
-        full_prompt = f"{system_instruction}\n\n---\n\n{user_prompt}"
-
-        last_error: Optional[Exception] = None
         for attempt in range(1, self._config.max_retries + 2):
             try:
-                response = model.generate_content(
-                    full_prompt,
-                    request_options={"timeout": self._config.timeout_seconds},
+                response = requests.post(
+                    url,
+                    headers={"x-goog-api-key": self._api_key},
+                    json=payload,
+                    timeout=self._config.timeout_seconds,
+                    allow_redirects=False,
                 )
-                text = getattr(response, "text", "") or ""
-                if not text.strip():
-                    raise LLMUnavailableError("Gemini returned an empty response.")
-                logger.info("Gemini generation ok (attempt %d, %d chars)", attempt, len(text))
-                return text.strip()
-            except Exception as exc:  # noqa: BLE001 - retry any transient failure
-                last_error = exc
-                wait = 1.5 ** attempt
-                logger.warning("Gemini attempt %d failed: %s", attempt, exc)
-                if attempt <= self._config.max_retries:
-                    time.sleep(wait)
+            except (requests.Timeout, requests.ConnectionError) as exc:
+                logger.warning("Gemini attempt %d failed with %s", attempt, type(exc).__name__)
+            else:
+                if response.status_code == 200:
+                    try:
+                        candidates = response.json().get("candidates") or []
+                        parts = candidates[0]["content"]["parts"]
+                        text = "".join(
+                            part.get("text", "") for part in parts if not part.get("thought")
+                        ).strip()
+                    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+                        raise LLMUnavailableError("Gemini did not return a text response.") from None
+                    if not text:
+                        raise LLMUnavailableError("Gemini did not return a text response.")
+                    logger.info("Gemini generation ok (attempt %d, %d chars)", attempt, len(text))
+                    return text
+                logger.warning("Gemini attempt %d returned HTTP %d", attempt, response.status_code)
+                if response.status_code != 429 and response.status_code < 500:
+                    raise LLMUnavailableError("Gemini rejected the generation request.")
+            if attempt <= self._config.max_retries:
+                time.sleep(1.5 ** attempt)
 
-        raise LLMUnavailableError(f"Gemini generation failed after retries: {last_error}")
+        raise LLMUnavailableError("Gemini generation failed after retries.")
 
 
 class StubLLMClient:

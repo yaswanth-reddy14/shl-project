@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import RedirectResponse
 
-from app.dependencies import get_orchestrator
 from app.response_orchestrator import ResponseOrchestrator
 from app.schemas import ChatRequest, ChatResponse, HealthResponse, Recommendation
 
@@ -24,15 +24,21 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/health", response_model=HealthResponse, tags=["system"])
-def health() -> HealthResponse:
-    """Liveness/readiness probe.
+async def ready_orchestrator(request: Request) -> ResponseOrchestrator:
+    orchestrator = getattr(request.app.state, "orchestrator", None)
+    if orchestrator is None:
+        raise HTTPException(503, "Assessment retrieval is unavailable.")
+    return orchestrator
 
-    Returns a fixed ``{"status": "ok"}`` payload with HTTP 200 so hosting
-    platforms and the evaluator's harness can confirm the service is awake.
-    This endpoint performs no heavy work so it stays fast even during cold
-    starts.
-    """
+
+@router.get("/", include_in_schema=False)
+def index() -> RedirectResponse:
+    return RedirectResponse("/docs")
+
+
+@router.get("/health", response_model=HealthResponse, tags=["system"])
+async def health(_: ResponseOrchestrator = Depends(ready_orchestrator)) -> HealthResponse:
+    """Confirm the catalogue, embedding model, and index loaded at startup."""
 
     return HealthResponse(status="ok")
 
@@ -41,7 +47,7 @@ def health() -> HealthResponse:
 def chat(
     request: ChatRequest,
     http_request: Request,
-    orchestrator: ResponseOrchestrator = Depends(get_orchestrator),
+    orchestrator: ResponseOrchestrator = Depends(ready_orchestrator),
 ) -> ChatResponse:
     """Stateless conversational endpoint.
 

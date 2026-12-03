@@ -95,14 +95,10 @@ class FinalResponse:
 class GenerationConfig:
     """Configurable Gemini generation parameters."""
 
-    model: str = "gemini-2.5-flash"
+    model: str = "gemini-3.5-flash-lite"
     temperature: float = 0.3
     top_p: float = 0.9
-    # gemini-2.5-flash is a *thinking* model: its internal reasoning tokens are
-    # drawn from this same budget. At 600 the answer was frequently truncated
-    # mid-sentence (finish_reason=MAX_TOKENS). Replies are capped to ~120 words
-    # by the prompt, so a larger ceiling leaves ample room for reasoning + a
-    # complete answer without changing reply length or cost in practice.
+    # Leave room for model reasoning alongside the short user-facing reply.
     max_output_tokens: int = 2048
     timeout_seconds: int = 25
     max_retries: int = 2
