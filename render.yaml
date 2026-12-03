@@ -1,7 +1,6 @@
 # Render Blueprint for the SHL Assessment Recommender.
 # Deploy: push to GitHub, then "New + > Blueprint" and point Render at this repo.
-# Set GEMINI_API_KEY in the Render dashboard (marked sync:false so it is not
-# committed to source control).
+# Add the optional GEMINI_API_KEY in the Render dashboard for generated replies.
 
 services:
   - type: web
@@ -12,8 +11,6 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
-      - key: GEMINI_API_KEY
-        sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: LOG_LEVEL

@@ -59,7 +59,7 @@ vectorstore/  retrieval docs, embeddings, FAISS index, retriever, BM25, evaluati
 scraper/      catalogue ingestion pipeline + catalog.json (source of truth)
 tests/        integration tests + end-to-end replay evaluation
 data/sample_conversations/   the 10 public traces (dev/eval only)
-Dockerfile · render.yaml · requirements.txt · APPROACH.md
+Dockerfile · render.yaml · requirements.txt · requirements-runtime.txt · APPROACH.md
 ```
 
 ## Local setup
@@ -106,10 +106,16 @@ python -m tests.replay_eval              # end-to-end Recall@10 + behavior repor
 python -m vectorstore.evaluate_retrieval # retrieval-layer strategy comparison + failure report
 ```
 
+The encoder regression runs when `SHL_ONNX_MODEL_DIR` points to the packaged
+tokenizer and model. It compares normalized vectors with the committed
+reference vectors.
+
 ## Deployment (Render, Docker)
 
-The Docker image uses CPU-only PyTorch, packages the existing embedding model,
-and ships the pre-built FAISS index. Runtime retrieval works offline. Set
+The Docker image uses the full-precision ONNX export of the same MiniLM
+checkpoint used to generate the shipped FAISS index. The tokenizer and model
+are installed during the image build, so runtime retrieval works offline. The
+local index-building and evaluation tools continue to use Sentence Transformers. Set
 `GEMINI_API_KEY` to enable optional model-generated wording. The app serves its
 interactive API documentation directly and has no separate frontend or database.
 

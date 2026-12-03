@@ -13,15 +13,20 @@ can be reused across requests; it holds no per-query state.
 from __future__ import annotations
 
 import logging
+import os
 import pickle
 import re
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
-from typing import List, Optional, Sequence
+from typing import TYPE_CHECKING, List, Optional, Sequence
 
 import faiss
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from vectorstore.onnx_encoder import OnnxSentenceEncoder
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
 
 logger = logging.getLogger(__name__)
 
@@ -84,12 +89,16 @@ class Retriever:
         self,
         index: faiss.Index,
         documents: List[dict],
-        model: SentenceTransformer,
+        model: SentenceTransformer | OnnxSentenceEncoder,
         model_name: str,
     ) -> None:
         self._index = index
         self._documents = documents
-        self._model = model
+        self._encode = (
+            model.encode
+            if isinstance(model, OnnxSentenceEncoder)
+            else partial(model.encode, convert_to_numpy=True, normalize_embeddings=True, show_progress_bar=False)
+        )
         self.model_name = model_name
 
     @property
@@ -131,7 +140,16 @@ class Retriever:
                 f"but metadata has {len(documents)} documents."
             )
 
-        model = model or SentenceTransformer(model_name)
+        if model is None:
+            model_dir = os.environ.get("SHL_ONNX_MODEL_DIR")
+            if model_dir:
+                if model_name not in {"all-MiniLM-L6-v2", "sentence-transformers/all-MiniLM-L6-v2"}:
+                    raise ValueError("The configured ONNX encoder requires a MiniLM-L6-v2 index.")
+                model = OnnxSentenceEncoder(Path(model_dir))
+            else:
+                from sentence_transformers import SentenceTransformer
+
+                model = SentenceTransformer(model_name)
         logger.info("Retriever loaded: %d docs, model=%s", len(documents), model_name)
         return cls(index, documents, model, model_name)
 
@@ -143,9 +161,7 @@ class Retriever:
         if not query or not query.strip():
             return []
         top_k = min(top_k, self._index.ntotal)
-        vector = self._model.encode(
-            [query], convert_to_numpy=True, normalize_embeddings=True, show_progress_bar=False
-        ).astype(np.float32)
+        vector = self._encode([query]).astype(np.float32, copy=False)
         scores, indices = self._index.search(vector, top_k)
 
         results: List[RetrievalResult] = []
