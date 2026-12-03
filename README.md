@@ -14,7 +14,8 @@ makes every decision; Gemini only phrases the reply.
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/health` | Readiness probe → `{"status": "ok"}` (HTTP 200). |
+| `GET` | `/` | Opens interactive API documentation. |
+| `GET` | `/health` | Returns HTTP 200 after retrieval loads or HTTP 503 when retrieval is unavailable. |
 | `POST` | `/chat` | Stateless multi-turn chat (full history in every request). |
 
 **`POST /chat` request**
@@ -68,8 +69,11 @@ Requires **Python 3.11**.
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\Activate.ps1   |   macOS/Linux: source .venv/bin/activate
+python -m pip install --upgrade "pip>=26.2"
+# Linux/Windows CPU build. On macOS, skip this line.
+python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.14.1"
 pip install -r requirements.txt
-cp .env.example .env      # then put your real GEMINI_API_KEY in .env (never commit it)
+cp .env.example .env      # optionally set GEMINI_API_KEY in this ignored file
 ```
 
 Run the service:
@@ -97,20 +101,22 @@ python -m vectorstore.embed          # → faiss.index, embeddings.npy, metadata
 
 ## Tests & evaluation
 ```bash
-pytest tests/ -q                         # 14 integration + replay tests
+pytest tests/ -q
 python -m tests.replay_eval              # end-to-end Recall@10 + behavior report
 python -m vectorstore.evaluate_retrieval # retrieval-layer strategy comparison + failure report
 ```
 
 ## Deployment (Render, Docker)
 
-The `Dockerfile` bakes the embedding model into the image (fast cold start) and
-ships the pre-built FAISS index; only `GEMINI_API_KEY` is needed at runtime.
+The Docker image uses CPU-only PyTorch, packages the existing embedding model,
+and ships the pre-built FAISS index. Runtime retrieval works offline. Set
+`GEMINI_API_KEY` to enable optional model-generated wording. The app serves its
+interactive API documentation directly and has no separate frontend or database.
 
 **Render (Blueprint):**
 1. Push this repo to GitHub.
 2. Render → **New + → Blueprint** → select the repo (`render.yaml` is detected).
-3. Set **`GEMINI_API_KEY`** in the dashboard (Environment).
+3. If you use Gemini, set **`GEMINI_API_KEY`** in the dashboard (Environment).
 4. Deploy. Render builds the image, runs `uvicorn`, and health-checks `/health`.
 
 **Docker (any host):**
@@ -123,12 +129,17 @@ docker run -p 8000:8000 -e GEMINI_API_KEY=your_key shl-recommender
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
 | `GEMINI_API_KEY` | for live LLM replies | — | Google Gemini API key. |
-| `GEMINI_MODEL` | no | `gemini-2.5-flash` | Generation model. |
+| `GEMINI_MODEL` | no | `gemini-3.5-flash-lite` | Generation model. |
 | `LOG_LEVEL` | no | `INFO` | Log verbosity. |
+| `RETRIEVAL_TOP_K` | no | `10` | Number of search candidates requested by the orchestrator. |
 | `PORT` | injected by host | `8000` | Server port. |
 
 > **Secrets:** keep real keys in `.env` (gitignored) or the host's secret store.
 > `.env.example` should hold a placeholder, not a live key.
+
+If `/health` returns 503, check the startup logs for a missing model, catalogue,
+or FAISS artifact. A local setup downloads the embedding model on its first run.
+The existing non-Gemini fallback handles temporary generation failures.
 
 See [APPROACH.md](APPROACH.md) for design rationale, retrieval strategy, and
 evaluation.

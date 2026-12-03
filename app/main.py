@@ -41,11 +41,12 @@ async def _lifespan(app: FastAPI):
     readiness during cold starts.
     """
 
+    app.state.orchestrator = None
     try:
-        get_orchestrator()
+        app.state.orchestrator = get_orchestrator()
         logger.info("Startup warm-up complete: orchestrator ready.")
     except Exception:  # noqa: BLE001 - never block startup on warm-up failure
-        logger.exception("Startup warm-up failed; will retry lazily on first request.")
+        logger.exception("Startup warm-up failed; retrieval is unavailable.")
     yield
 
 

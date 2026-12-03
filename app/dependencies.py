@@ -2,8 +2,7 @@
 
 Builds the (heavyweight) :class:`ResponseOrchestrator` once and caches it, so the
 embedding model and FAISS index are loaded a single time and reused across every
-request — never rebuilt per call. The route depends on ``get_orchestrator`` so
-tests can override it with a stub-backed orchestrator.
+request — never rebuilt per call. The application loads it during startup.
 """
 
 from __future__ import annotations

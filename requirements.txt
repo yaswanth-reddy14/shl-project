@@ -1,23 +1,22 @@
 # ---- Web framework / server ----
-fastapi==0.115.6
+fastapi==0.148.0
+starlette==1.9.0
 uvicorn[standard]==0.34.0
-pydantic==2.10.4
-pydantic-settings==2.7.1
-python-dotenv==1.0.1
+pydantic==2.11.3
+pydantic-settings==2.8.1
+python-dotenv==1.2.4
 
 # ---- Scraping (Phase 2) ----
-requests==2.32.3
+requests==2.34.2
 beautifulsoup4==4.12.3
-lxml==5.3.0
+lxml==6.1.0
 
 # ---- Retrieval / embeddings (Phase 4-5) ----
-sentence-transformers==3.3.1
+sentence-transformers==5.6.0
+torch==2.14.1
 faiss-cpu==1.9.0.post1
 numpy==2.2.1
 
-# ---- LLM (Phase 7) ----
-google-generativeai==0.8.3
-
 # ---- Tests (Phase 9) ----
-pytest==8.3.4
+pytest==9.0.3
 httpx==0.28.1
