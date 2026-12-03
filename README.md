@@ -69,7 +69,7 @@ Requires **Python 3.11**.
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\Activate.ps1   |   macOS/Linux: source .venv/bin/activate
-python -m pip install --upgrade "pip>=26.2"
+python -m pip install --upgrade "pip>=26.2" "setuptools>=84.1.0"
 # Linux/Windows CPU build. On macOS, skip this line.
 python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.14.1"
 pip install -r requirements.txt

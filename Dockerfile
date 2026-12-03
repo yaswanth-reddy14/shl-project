@@ -23,6 +23,7 @@ RUN python -m pip install "pip>=26.2" \
 
 # Pre-download the sentence-transformers model into the image.
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
+RUN python -m pip install "setuptools>=84.1.0"
 ENV HF_HUB_OFFLINE=1
 
 # Copy application code and the pre-built vector artifacts.
